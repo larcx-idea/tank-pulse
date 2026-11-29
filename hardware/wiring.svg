@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 640" width="980" height="640" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <title>Tank Pulse wiring (untested design)</title>
+  <rect x="0" y="0" width="980" height="640" fill="#ffffff"/>
+  <text x="20" y="30" font-size="18" font-weight="bold" fill="#111">Tank Pulse wiring - untested design</text>
+  <text x="20" y="50" fill="#444">All logic is 3.3 V. The 5 V rail comes only from the USB adapter.</text>
+  <text x="20" y="68" fill="#444">Nothing connects to the pump circuit or the pressure switch.</text>
+
+  <!-- USB adapter -->
+  <rect x="20" y="90" width="150" height="70" rx="6" fill="#eef3f7" stroke="#333"/>
+  <text x="95" y="115" text-anchor="middle" font-weight="bold" fill="#111">USB adapter</text>
+  <text x="95" y="133" text-anchor="middle" fill="#333">5 V, UL listed</text>
+  <text x="95" y="150" text-anchor="middle" fill="#333">GFCI outlet</text>
+  <line x1="170" y1="125" x2="250" y2="125" stroke="#333" stroke-width="3"/>
+  <text x="210" y="117" text-anchor="middle" fill="#333">USB-C</text>
+
+  <!-- XIAO -->
+  <rect x="250" y="80" width="200" height="250" rx="6" fill="#f4f4f4" stroke="#333"/>
+  <text x="350" y="104" text-anchor="middle" font-weight="bold" fill="#111">Seeed XIAO ESP32-C3</text>
+  <text x="262" y="140" fill="#b00000">5V (VBUS)</text>
+  <text x="262" y="175" fill="#111">GND</text>
+  <text x="262" y="210" fill="#b06000">3V3</text>
+  <text x="262" y="245" fill="#0050a0">D4 / GPIO6 = SDA</text>
+  <text x="262" y="280" fill="#0050a0">D5 / GPIO7 = SCL</text>
+  <text x="262" y="304" fill="#666" font-size="11">Leave unused: D0 (GPIO2), D8 (GPIO8),</text>
+  <text x="262" y="319" fill="#666" font-size="11">D9 (GPIO9) = strapping pins</text>
+
+  <!-- ADS1115 -->
+  <rect x="560" y="170" width="190" height="230" rx="6" fill="#f4f4f4" stroke="#333"/>
+  <text x="655" y="194" text-anchor="middle" font-weight="bold" fill="#111">ADS1115 breakout</text>
+  <text x="572" y="225" fill="#b06000">VDD (VIN) 3.3 V</text>
+  <text x="572" y="250" fill="#111">GND</text>
+  <text x="572" y="275" fill="#0050a0">SDA</text>
+  <text x="572" y="300" fill="#0050a0">SCL</text>
+  <text x="572" y="325" fill="#111">ADDR to GND (0x48)</text>
+  <text x="572" y="350" fill="#007a3d">A0 = sensor signal / 2</text>
+  <text x="572" y="375" fill="#007a3d">A1 = 5 V rail / 2</text>
+  <text x="572" y="393" fill="#666" font-size="11">A2, A3: tie to GND</text>
+
+  <!-- I2C and power lines XIAO -> ADS -->
+  <polyline points="450,205 520,205 520,220 560,220" fill="none" stroke="#b06000" stroke-width="2"/>
+  <polyline points="450,170 530,170 530,245 560,245" fill="none" stroke="#111" stroke-width="2"/>
+  <polyline points="450,240 510,240 510,270 560,270" fill="none" stroke="#0050a0" stroke-width="2"/>
+  <polyline points="450,275 500,275 500,295 560,295" fill="none" stroke="#0050a0" stroke-width="2"/>
+
+  <!-- Divider network -->
+  <rect x="250" y="420" width="500" height="205" rx="6" fill="#fbfbf3" stroke="#999" stroke-dasharray="5,4"/>
+  <text x="262" y="442" font-weight="bold" fill="#111">Divider network on the perma-proto board</text>
+  <text x="262" y="464" fill="#333">R1 10k: sensor signal (pin C) to A0</text>
+  <text x="262" y="482" fill="#333">R2 10k: A0 to GND;  C1 100 nF: A0 to GND</text>
+  <text x="262" y="500" fill="#333">R3 10k: 5 V rail to A1</text>
+  <text x="262" y="518" fill="#333">R4 10k: A1 to GND;  C2 100 nF: A1 to GND</text>
+  <text x="262" y="544" fill="#333">Max at A0/A1 with a 5.25 V supply: about 2.63 V,</text>
+  <text x="262" y="562" fill="#333">under the ADS1115 limit of VDD + 0.3 V = 3.6 V.</text>
+  <text x="262" y="588" fill="#333">Pressure comes from the ratio A0/A1, so supply</text>
+  <text x="262" y="606" fill="#333">changes cancel for a ratiometric sensor.</text>
+  <line x1="655" y1="400" x2="655" y2="420" stroke="#007a3d" stroke-width="2"/>
+
+  <!-- 5V to divider and sensor -->
+  <polyline points="450,135 480,135 480,60 880,60 880,170" fill="none" stroke="#b00000" stroke-width="2"/>
+  <polyline points="480,135 480,415" fill="none" stroke="#b00000" stroke-width="2"/>
+
+  <!-- Transducer -->
+  <rect x="800" y="170" width="150" height="150" rx="6" fill="#eef3f7" stroke="#333"/>
+  <text x="875" y="194" text-anchor="middle" font-weight="bold" fill="#111">Transducer</text>
+  <text x="875" y="211" text-anchor="middle" fill="#111" font-size="11">Honeywell MIP, Metri-Pack</text>
+  <text x="812" y="240" fill="#b00000">pin B (red): +5 V</text>
+  <text x="812" y="262" fill="#111">pin A (black): GND</text>
+  <text x="812" y="284" fill="#b08a00">pin C (white): signal</text>
+  <text x="812" y="306" fill="#333" font-size="11">0.5-4.5 V, 1/4 NPT</text>
+  <polyline points="800,280 770,280 770,464 750,464" fill="none" stroke="#b08a00" stroke-width="2"/>
+  <polyline points="800,258 785,258 785,410 465,410 465,170" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+  <!-- Plumbing -->
+  <rect x="800" y="360" width="150" height="110" rx="6" fill="#fff3e6" stroke="#a05000"/>
+  <text x="875" y="383" text-anchor="middle" font-weight="bold" fill="#111">Plumbing</text>
+  <text x="810" y="403" fill="#333" font-size="12">tank tee gauge port</text>
+  <text x="810" y="420" fill="#333" font-size="12">+ 1/4in lead-free</text>
+  <text x="810" y="437" fill="#333" font-size="12">brass street tee:</text>
+  <text x="810" y="454" fill="#333" font-size="12">gauge + transducer (NPT)</text>
+  <line x1="875" y1="320" x2="875" y2="360" stroke="#a05000" stroke-width="4"/>
+
+  <!-- Not connected callout -->
+  <rect x="20" y="200" width="200" height="120" rx="6" fill="#ffecec" stroke="#b00000"/>
+  <text x="120" y="224" text-anchor="middle" font-weight="bold" fill="#b00000">NOT CONNECTED</text>
+  <text x="32" y="248" fill="#111">pump wiring (240 V)</text>
+  <text x="32" y="268" fill="#111">pressure switch</text>
+  <text x="32" y="288" fill="#111">control box / breaker</text>
+  <text x="32" y="308" fill="#111">no relay of any kind</text>
+</svg>

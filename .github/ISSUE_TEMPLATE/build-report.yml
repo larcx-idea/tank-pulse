@@ -1,0 +1,66 @@
+name: Build report
+description: You built Tank Pulse (or tried to). Tell us what happened, good or bad.
+title: "Build report: "
+labels: ["build-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Tank Pulse is an untested design, so every build report matters.
+        Please do not post your Wi-Fi password, address or anything that identifies your property.
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get?
+      options:
+        - Bought parts only
+        - Built the electronics on the bench
+        - Flashed the firmware and opened the page
+        - Plumbed it into a well
+        - Ran it on a well for a week or more
+    validations:
+      required: true
+  - type: textarea
+    id: parts
+    attributes:
+      label: Parts you used
+      description: Note any substitutions (transducer model and range, ADC module, USB adapter), and any BOM link that was wrong or out of stock.
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: Your well system (if plumbed in)
+      description: Pump type and motor size (hp, phase), tank size, pressure switch settings, relief valve setting, constant-pressure controller or not.
+  - type: textarea
+    id: fit
+    attributes:
+      label: Fit checks we could not do ourselves
+      description: |
+        Honeywell MIP sensor: did the Aptiv 12065287 pigtail (BOM item 4) latch onto the sensor's Metri-Pack connector? Could you tell which black lead went to which pin? Did the cable fit the PG-9 gland snugly, and did the heat-shrunk splices stay dry? Did the NPT joint stay dry?
+        Plumbing: which way did your gauge port face, and could you get the transducer to stand vertical with its port down? Is your well water sandy or iron-laden, and is your plumbing at the tank metal or plastic?
+        Monthly tap test: did the page follow the tank gauge? Did you ever find sediment in the transducer's port?
+        Budget path (DFRobot sensor): after removing the mounted G1/2 connector, did the bonded seal squeeze flat against the Koolance adapter before the thread bottomed out? Did the joint stay dry?
+        Enclosure: did the board, the USB-C plug and the gland nut fit without touching? Which printer and material?
+        Page: how close was "5 V supply (as measured)" to your multimeter's 5 V reading?
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked
+  - type: textarea
+    id: broke
+    attributes:
+      label: What broke, leaked, read wrong or confused you
+      description: Include the page state and findings if relevant. Anything that looked "fine" when it was not is the most important thing you can tell us.
+  - type: textarea
+    id: data
+    attributes:
+      label: Data (optional)
+      description: Attach cycles.csv and days.csv if you are willing to share them. They contain pressures and times only.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: Nothing in my build connects to the pump circuit, the control box or the pressure switch.
+          required: true

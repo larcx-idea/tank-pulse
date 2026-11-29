@@ -1,0 +1,6 @@
+{
+  "name": "tankpulse",
+  "version": "0.1.0",
+  "description": "Tank Pulse core: transducer model, pump-cycle detector, rules, record log and reports. No Arduino dependencies.",
+  "platforms": "*"
+}

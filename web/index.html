@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tank Pulse</title>
+<style>
+:root{--bg:#f6f7f8;--card:#fff;--ink:#1d2329;--muted:#5d6873;--line:#d9dee3;--unknown:#6b5b00;--unknown-bg:#fff4c2;--check:#8a3b00;--check-bg:#ffe2cc;--learn:#29435c;--learn-bg:#dde8f2;--nochange:#1f3f57;--nochange-bg:#e4ecf2;--unsup:#4a4a4a;--unsup-bg:#e6e6e6;--accent:#1f5f8b}
+@media (prefers-color-scheme:dark){:root{--bg:#121416;--card:#1b1f23;--ink:#e8ecef;--muted:#9aa5ae;--line:#2e353b;--unknown:#ffe27a;--unknown-bg:#3a3205;--check:#ffb98a;--check-bg:#45230a;--learn:#b8d3ea;--learn-bg:#1c2f40;--nochange:#c3d6e6;--nochange-bg:#1d2c38;--unsup:#d0d0d0;--unsup-bg:#2c2c2c;--accent:#7ab8e3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:12px 16px 40px}
+h1{font-size:20px;margin:6px 0 2px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+#banner{border-radius:10px;padding:16px;margin:12px 0;border:2px solid currentColor}
+#banner .state{font-weight:700;font-size:13px;letter-spacing:.06em}
+#banner .headline{font-size:20px;font-weight:650;margin-top:4px}
+#banner .note{font-size:13px;margin-top:6px;opacity:.9}
+.s-UNKNOWN{color:var(--unknown);background:var(--unknown-bg)}.s-CHECK{color:var(--check);background:var(--check-bg)}
+.s-LEARNING{color:var(--learn);background:var(--learn-bg)}.s-NO_CHANGE_SEEN{color:var(--nochange);background:var(--nochange-bg)}
+.s-UNSUPPORTED{color:var(--unsup);background:var(--unsup-bg)}
+ul.findings{list-style:none;padding:0;margin:0}
+ul.findings li{border-top:1px solid var(--line);padding:8px 0}ul.findings li:first-child{border-top:0}
+.lvl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:1px 6px;border-radius:4px;margin-right:6px;text-transform:uppercase;border:1px solid currentColor}
+.l-unknown{color:var(--unknown)}.l-check{color:var(--check)}.l-incomplete{color:var(--unknown)}.l-info{color:var(--muted)}
+.src{color:var(--muted);font-size:12px;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kv .k{color:var(--muted);font-size:12px}.kv .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+a{color:var(--accent)}
+label{display:block;margin:8px 0 2px;font-size:13px;color:var(--muted)}
+input,select,button{font:inherit;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+button{cursor:pointer;border-color:var(--accent);color:var(--accent);font-weight:600;margin-top:8px}
+.msg{font-size:13px;margin-top:6px}
+details summary{cursor:pointer;font-weight:600}
+footer{color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Tank Pulse</h1>
+<p class="sub">Untested design. Reads your well's pressure sawtooth only. Not engineering advice; a licensed pump contractor diagnoses.</p>
+
+<div id="banner" class="s-UNKNOWN" role="status" aria-live="polite">
+  <div class="state" id="state">UNKNOWN</div>
+  <div class="headline" id="headline">Connecting to the logger...</div>
+  <div class="note" id="note">There is no "OK" here. The best this page will ever say is "no change seen".</div>
+</div>
+
+<section class="card"><h2>Findings</h2><ul class="findings" id="findings"><li>Waiting for data.</li></ul></section>
+
+<section class="card"><h2>Right now</h2>
+  <div class="grid">
+    <div class="kv"><div class="k">Tank pressure</div><div class="v" id="p">-</div></div>
+    <div class="kv"><div class="k">Pump</div><div class="v" id="pump">-</div></div>
+    <div class="kv"><div class="k">Sensor</div><div class="v" id="sensor">-</div></div>
+    <div class="kv"><div class="k">5 V supply (as measured)</div><div class="v" id="supply">-</div></div>
+    <div class="kv"><div class="k">Learned cut-in / cut-out</div><div class="v" id="sp">-</div></div>
+  </div>
+</section>
+
+<section class="card"><h2>Last 24 hours</h2>
+  <div class="grid">
+    <div class="kv"><div class="k">Pump starts</div><div class="v" id="starts">-</div></div>
+    <div class="kv"><div class="k">Limit per 24 h</div><div class="v" id="limit">-</div></div>
+    <div class="kv"><div class="k">Typical run</div><div class="v" id="run">-</div></div>
+    <div class="kv"><div class="k">Unbroken data</div><div class="v" id="cov">-</div></div>
+  </div>
+  <div class="src" id="limitsrc"></div>
+</section>
+
+<section class="card"><h2>Baseline vs last 3 days (clean refills only)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Refill psi/s</th><th>Run s</th><th>Cut-in psi</th><th>Cut-out psi</th><th>Count</th></tr></thead>
+    <tbody><tr><td>Baseline</td><td id="b_r">-</td><td id="b_t">-</td><td id="b_i">-</td><td id="b_o">-</td><td id="b_n">-</td></tr>
+    <tr><td>Last 3 days</td><td id="r_r">-</td><td id="r_t">-</td><td id="r_i">-</td><td id="r_o">-</td><td id="r_n">-</td></tr></tbody>
+  </table></div>
+</section>
+
+<section class="card"><h2>Last 30 days</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Day</th><th>Starts</th><th>Clean</th><th>Run s</th><th>Refill psi/s</th><th>In / out psi</th><th>Data %</th><th>State</th></tr></thead>
+    <tbody id="days"><tr><td colspan="8">Loading...</td></tr></tbody>
+  </table></div>
+  <p class="msg"><a href="/cycles.csv">Download every pump cycle (CSV)</a> &middot; <a href="/days.csv">Download day summaries (CSV)</a></p>
+  <p class="src" id="logline"></p>
+</section>
+
+<section class="card"><details><summary>Settings</summary>
+  <form id="f_settings">
+    <label for="motor">Motor (from the motor or control-box label)</label>
+    <select id="motor" name="motor">
+      <option value="unknown">Not set (strictest limit: 50 starts/24 h)</option>
+      <option value="1ph_upto_0.75hp">Single-phase, up to 0.75 hp (300/24 h)</option>
+      <option value="1ph_1-5.5hp">Single-phase, 1 to 5.5 hp (100/24 h)</option>
+      <option value="1ph_7.5-30hp">Single-phase, 7.5 to 30 hp (50/24 h)</option>
+      <option value="3ph_upto_0.75hp">Three-phase, up to 0.75 hp (300/24 h)</option>
+      <option value="3ph_1-5.5hp">Three-phase, 1 to 5.5 hp (300/24 h)</option>
+      <option value="3ph_7.5-30hp">Three-phase, 7.5 to 30 hp (100/24 h)</option>
+      <option value="custom">Custom: numbers from my pump maker's manual</option>
+    </select>
+    <label for="cms">Custom max starts per 24 h</label><input id="cms" name="custom_max_starts" type="number" min="1" max="1000">
+    <label for="cmr">Custom minimum run (s)</label><input id="cmr" name="custom_min_run_s" type="number" min="1" max="3600">
+    <label for="rdp">Refill-decline alert level (%)</label><input id="rdp" name="refill_decline_pct" type="number" min="5" max="60">
+    <label for="fs">Transducer full scale (psi). Honeywell MIPAN1XX150PSAAX (BOM) = 150; DFRobot SEN0257 = 232.06</label><input id="fs" name="full_scale_psi" type="number" step="0.01" min="30" max="1000">
+    <label for="ratio">Transducer output</label>
+    <select id="ratio" name="ratiometric"><option value="1">Ratiometric (scales with the 5 V supply)</option><option value="0">Regulated (fixed 0.5-4.5 V)</option></select>
+    <div><button type="submit">Save settings</button></div>
+    <div class="msg" id="m_settings"></div>
+  </form>
+  <p class="src">Limits: Franklin Electric AIM Manual 60 Hz Submersible Systems, 2026 Edition (M1311 06-26), "Frequency of Starts", p. 4. Changing the transducer range or output type restarts the baseline.</p>
+</details></section>
+
+<section class="card"><details><summary>Calibration and baseline</summary>
+  <p class="msg">Zero only with the pump breaker OFF and the system drained so the tank gauge reads 0 (a faucet open). Follow docs/calibration.md. Any calibration change restarts the baseline.</p>
+  <form id="f_zero"><label><input type="checkbox" name="confirm" value="drained" required> The pump breaker is off and the system is drained to 0 psi</label><button type="submit">Set zero</button><div class="msg" id="m_zero"></div></form>
+  <form id="f_span"><label for="ref">Tank gauge reading now, at steady pressure (psi)</label><input id="ref" name="ref_psi" type="number" step="0.5" min="10" max="150" required><div><button type="submit">Match the gauge</button></div><div class="msg" id="m_span"></div></form>
+  <form id="f_base"><label><input type="checkbox" name="confirm" value="yes" required> Start a new baseline (after a repair, a new tank or a switch adjustment)</label><button type="submit">Start new baseline</button><div class="msg" id="m_base"></div></form>
+</details></section>
+
+<footer>Tank Pulse <span id="fw"></span>. Untested design: nobody has built this yet. Observe only: it never controls the pump. Not engineering advice; a licensed pump contractor diagnoses. Open source (MIT), built with AI agents.</footer>
+</main>
+<script>
+/*TP-LOGIC-START*/
+var TP_STATES = ["UNKNOWN", "UNSUPPORTED", "CHECK", "LEARNING", "NO_CHANGE_SEEN"];
+var TP_STALE_FETCH_MS = 15000;
+var TP_STALE_SAMPLE_S = 5;
+
+function tpNum(v, d) {
+  return (typeof v === "number" && isFinite(v)) ? v.toFixed(d) : "-";
+}
+
+// Decide what the banner shows. Anything missing, stale or unexpected becomes UNKNOWN.
+function tpView(status, ctx) {
+  var unknown = function (why) {
+    return { state: "UNKNOWN", headline: "UNKNOWN: " + why, pressure: "-", current: false,
+             note: "Tank Pulse cannot vouch for the well right now." };
+  };
+  if (!ctx || ctx.fetchError) return unknown("lost contact with the logger");
+  if (typeof ctx.lastOkMs !== "number" || ctx.nowMs - ctx.lastOkMs > TP_STALE_FETCH_MS) return unknown("no fresh data from the logger");
+  if (!status || typeof status !== "object" || status.device !== "tank-pulse") return unknown("unexpected reply from the logger");
+  if (TP_STATES.indexOf(status.state) < 0) return unknown("unrecognised state");
+  var live = status.live || {};
+  var current = live.reading_usable === true && typeof live.pressure_psi === "number" && isFinite(live.pressure_psi) &&
+                typeof live.sample_age_s === "number" && live.sample_age_s <= TP_STALE_SAMPLE_S;
+  var state = status.state;
+  var headline = typeof status.headline === "string" && status.headline ? status.headline : state;
+  if (state === "NO_CHANGE_SEEN" && (!current || !(status.no_change_days >= 1))) {
+    return unknown("the reading is not current");
+  }
+  var note;
+  if (state === "NO_CHANGE_SEEN") note = "This is not an all-clear: it only means nothing measurable changed against this well's own baseline.";
+  else if (state === "LEARNING") note = "Learning this well. No baseline yet, so this is not an all-clear.";
+  else if (state === "UNSUPPORTED") note = "Constant-pressure systems have no pressure-switch sawtooth to read.";
+  else if (state === "CHECK") note = "See the findings below. Not engineering advice; a licensed pump contractor diagnoses.";
+  else note = "Tank Pulse cannot vouch for the well right now.";
+  return { state: state, headline: headline, pressure: current ? tpNum(live.pressure_psi, 1) + " psi" : "-", current: current, note: note };
+}
+
+function tpDayLabel(d) {
+  if (d && typeof d.start_utc === "string" && d.start_utc) return d.start_utc.slice(0, 10) + (d.partial ? " (so far)" : "");
+  return "boot " + (d ? d.boot_id : "?") + " day " + (d ? d.day_index + 1 : "?") + (d && d.partial ? " (so far)" : "");
+}
+/*TP-LOGIC-END*/
+
+(function () {
+  if (typeof document === "undefined") return;
+  var lastOk = null, lastStatus = null, fetchError = false, clockSent = false;
+  function $(id) { return document.getElementById(id); }
+  function text(id, v) { var e = $(id); if (e) e.textContent = v; }
+
+  function render() {
+    var v = tpView(lastStatus, { nowMs: Date.now(), lastOkMs: lastOk, fetchError: fetchError });
+    var b = $("banner");
+    b.className = "s-" + v.state;
+    text("state", v.state === "NO_CHANGE_SEEN" ? "NO CHANGE SEEN" : v.state);
+    text("headline", v.headline);
+    text("note", v.note);
+    text("p", v.pressure);
+    // Old data is never shown as current: when the reply is stale, every field goes blank.
+    var fresh = !!lastStatus && !fetchError && typeof lastOk === "number" && Date.now() - lastOk <= TP_STALE_FETCH_MS;
+    var s = fresh ? lastStatus : {};
+    var live = s.live || {};
+    text("pump", v.current ? (live.pump_running ? "running" : "off") : "-");
+    text("sensor", fresh && live.sensor_status ? live.sensor_status.replace(/_/g, " ") : "-");
+    // Compare with a multimeter on the XIAO 5V pin (docs/install.md): a big difference means mismatched divider resistors.
+    text("supply", fresh && typeof live.supply_v === "number" ? tpNum(live.supply_v, 2) + " V" : "-");
+    var sp = s.setpoints || {};
+    text("sp", !fresh ? "-" : sp.learned ? tpNum(sp.cut_in_psi, 0) + " / " + tpNum(sp.cut_out_psi, 0) + " psi" : "learning");
+    var w = s.window_24h || {};
+    text("starts", typeof w.starts === "number" ? String(w.starts) : "-");
+    text("limit", typeof w.max_starts === "number" ? w.max_starts + " (min run " + w.min_run_s + " s)" : "-");
+    text("run", typeof w.median_run_s === "number" ? tpNum(w.median_run_s, 0) + " s" : "-");
+    text("cov", typeof w.coverage_h === "number" ? tpNum(w.coverage_h, 1) + " h of 24" : "-");
+    text("limitsrc", w.limit_basis ? "Limit basis: " + w.limit_basis + ". Source: " + (w.limit_source || "") : "");
+    var bl = s.baseline || {}, r = s.recent || {};
+    text("b_r", tpNum(bl.refill_psi_per_s, 3)); text("b_t", tpNum(bl.run_s, 0)); text("b_i", tpNum(bl.cut_in_psi, 1));
+    text("b_o", tpNum(bl.cut_out_psi, 1)); text("b_n", s.baseline ? String(bl.clean_refills) : (fresh ? "learning" : "-"));
+    text("r_r", tpNum(r.refill_psi_per_s, 3)); text("r_t", tpNum(r.run_s, 0)); text("r_i", tpNum(r.cut_in_psi, 1));
+    text("r_o", tpNum(r.cut_out_psi, 1)); text("r_n", typeof r.clean_refills_3d === "number" ? String(r.clean_refills_3d) : "-");
+    var ul = $("findings");
+    ul.textContent = "";
+    var fs = s.findings || [];
+    if (v.state === "UNKNOWN" && !fresh) fs = [{ level: "unknown", msg: v.headline, source: "" }];
+    if (!fs.length) { var li0 = document.createElement("li"); li0.textContent = "No findings to list."; ul.appendChild(li0); }
+    fs.forEach(function (f) {
+      var li = document.createElement("li");
+      var lv = document.createElement("span"); lv.className = "lvl l-" + f.level; lv.textContent = f.level;
+      var m = document.createElement("span"); m.textContent = f.msg;
+      li.appendChild(lv); li.appendChild(m);
+      if (f.source) { var sc = document.createElement("div"); sc.className = "src"; sc.textContent = "Source: " + f.source; li.appendChild(sc); }
+      ul.appendChild(li);
+    });
+    var lg = s.log || {};
+    text("logline", typeof lg.cycles_stored === "number" ? ("Stored: " + lg.cycles_stored + " of " + lg.cycles_capacity + " cycle slots, " +
+      lg.cycles_overwritten + " oldest cycles overwritten, " + lg.days_stored + " day summaries." +
+      (lg.formatted_at_boot ? " History storage was empty or unreadable at this start and was formatted: earlier history (if any) is gone." : "") +
+      (lg.write_failures ? " " + lg.write_failures + " records could not be saved since this start." : "") +
+      (s.storage_error ? " STORAGE ERROR: history is not being saved." : "")) : "");
+    text("fw", s.fw ? "v" + s.fw : "");
+  }
+
+  function poll() {
+    fetch("/api/status", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { lastStatus = j; lastOk = Date.now(); fetchError = false; render(); fillSettings(j); sendClock(); })
+      .catch(function () { fetchError = true; render(); });
+  }
+  function loadDays() {
+    fetch("/api/days", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      var tb = $("days"); tb.textContent = "";
+      (j.days || []).slice().reverse().forEach(function (d) {
+        var tr = document.createElement("tr");
+        [tpDayLabel(d), String(d.starts), String(d.clean_refills), tpNum(d.median_run_s, 0), tpNum(d.median_refill_psi_per_s, 3),
+         tpNum(d.median_cut_in_psi, 0) + " / " + tpNum(d.median_cut_out_psi, 0), tpNum(d.valid_pct, 0),
+         d.state === "NO_CHANGE_SEEN" ? "no change seen" : d.state].forEach(function (c) { var td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+        tb.appendChild(tr);
+      });
+    }).catch(function () { var tb = $("days"); tb.textContent = ""; var tr = document.createElement("tr"); var td = document.createElement("td"); td.colSpan = 8; td.textContent = "Could not load day summaries."; tr.appendChild(td); tb.appendChild(tr); });
+  }
+  var filled = false;
+  function fillSettings(j) {
+    if (filled || !j.settings) return; filled = true;
+    $("motor").value = j.settings.motor; $("cms").value = j.settings.custom_max_starts || ""; $("cmr").value = j.settings.custom_min_run_s;
+    $("rdp").value = j.settings.refill_decline_pct; $("fs").value = j.settings.full_scale_psi; $("ratio").value = j.settings.ratiometric ? "1" : "0";
+  }
+  function sendClock() {
+    if (clockSent) return; clockSent = true;
+    post("/api/clock", "epoch=" + Math.floor(Date.now() / 1000), null);
+  }
+  function post(url, body, msgId) {
+    // The logger refuses POSTs without this header, so other pages cannot post forms to it.
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Tank-Pulse": "1" }, body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (msgId) text(msgId, j.done ? "Saved." : ("Refused: " + (j.refused || "unknown reason"))); poll(); })
+      .catch(function () { if (msgId) text(msgId, "Could not reach the logger."); });
+  }
+  function hook(formId, url, msgId) {
+    $(formId).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target), parts = [];
+      fd.forEach(function (v, k) { if (v !== "") parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(v)); });
+      post(url, parts.join("&"), msgId);
+    });
+  }
+  hook("f_settings", "/api/settings", "m_settings");
+  hook("f_zero", "/api/zero", "m_zero");
+  hook("f_span", "/api/span", "m_span");
+  hook("f_base", "/api/rebaseline", "m_base");
+  poll(); loadDays();
+  setInterval(poll, 5000);
+  setInterval(render, 2000);
+  setInterval(loadDays, 60000);
+})();
+</script>
+</body>
+</html>

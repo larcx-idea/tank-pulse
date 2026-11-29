@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    name: Host tests (firmware logic, page logic, BOM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Firmware logic on the host (PlatformIO native + Unity)
+        run: uvx --from platformio pio test -e native
+      - name: Web page banner logic
+        run: node --test web/test/page.test.mjs
+      - name: BOM arithmetic, README consistency, mating connector, cable fit, tool prices
+        run: python3 tools/check_bom.py
+      - name: Regression tests for the BOM and docs checks (review cases)
+        run: python3 -m unittest discover -s tools -v
+      - name: Install-guide cautions (transducer orientation, sediment, sealed connector and splices, grounding)
+        run: python3 tools/check_docs.py
+
+  firmware:
+    name: Compile for XIAO ESP32-C3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - name: Build firmware
+        run: uvx --from platformio pio run -e xiao_esp32c3
+
+  cad:
+    name: Export enclosure STL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: System libraries for CadQuery/OCP
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libglu1-mesa libxrender1 libxext6
+      - name: Export STL
+        run: uvx --python 3.12 --from cadquery==2.5.2 python cad/export.py

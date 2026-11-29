@@ -1,0 +1,7 @@
+{
+  "name": "wellsim",
+  "version": "0.1.0",
+  "description": "Synthetic well (tank, pump, pressure switch, household) for Tank Pulse host tests only.",
+  "platforms": ["native"],
+  "build": { "flags": "-std=gnu++17" }
+}

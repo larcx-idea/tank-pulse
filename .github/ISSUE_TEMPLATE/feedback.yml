@@ -1,0 +1,17 @@
+name: Thresholds, sources or a mistake
+description: A threshold looks wrong for your pump, a source is misquoted, a part is wrong, or something is unsafe.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong or could be better?
+      description: Quote the rule, finding text, doc line or BOM line.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why, and what would you trust instead?
+      description: A manufacturer manual (title, edition, page), field experience or data are all welcome. Pump contractors and well drillers especially.

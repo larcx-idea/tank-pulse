@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Well Passport</title>
+<style>
+:root{--ink:#111;--muted:#555;--line:#888;--bg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#eee;--muted:#aaa;--line:#666;--bg:#151515}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:11pt/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:780px;margin:0 auto;padding:16px}
+h1{font-size:18pt;margin:0}
+h2{font-size:11pt;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+p.note{color:var(--muted);font-size:9pt;margin:4px 0 8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+td{border:1px solid var(--line);padding:3px 6px;height:24px;vertical-align:top;font-size:9.5pt}
+td.k{width:42%;color:var(--muted)}
+td input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.log td{height:22px}
+@media (max-width:640px){.cols{grid-template-columns:1fr}}
+@media print{
+  @page{size:letter;margin:10mm}
+  body{background:#fff;color:#000;font-size:9.5pt}
+  main{padding:0;max-width:none}
+  td{border-color:#000;height:20px}
+  .noprint{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Well Passport</h1>
+<p class="note">Tape this to the pressure tank. Write "unknown" rather than guessing. Fields can be typed on screen before printing (nothing is saved or sent anywhere). Not engineering advice; a licensed pump contractor diagnoses.</p>
+<p class="note noprint"><button onclick="window.print()">Print</button></p>
+
+<div class="cols">
+<section>
+<h2>The well</h2>
+<table>
+<tr><td class="k">Address / well ID / permit no.</td><td><input aria-label="Address"></td></tr>
+<tr><td class="k">Date drilled</td><td><input aria-label="Date drilled"></td></tr>
+<tr><td class="k">Driller, licence no.</td><td><input aria-label="Driller"></td></tr>
+<tr><td class="k">Total depth (ft)</td><td><input aria-label="Total depth"></td></tr>
+<tr><td class="k">Casing size, material</td><td><input aria-label="Casing"></td></tr>
+<tr><td class="k">Static water level (ft), date</td><td><input aria-label="Static level"></td></tr>
+<tr><td class="k">Pumping level (ft), date</td><td><input aria-label="Pumping level"></td></tr>
+<tr><td class="k">Yield (gpm), test date</td><td><input aria-label="Yield"></td></tr>
+</table>
+<h2>Tank and controls</h2>
+<table>
+<tr><td class="k">Tank make, model, volume (gal)</td><td><input aria-label="Tank"></td></tr>
+<tr><td class="k">Tank install date</td><td><input aria-label="Tank date"></td></tr>
+<tr><td class="k">Precharge (psi), date, by</td><td><input aria-label="Precharge"></td></tr>
+<tr><td class="k">Switch cut-in / cut-out (psi)</td><td><input aria-label="Switch"></td></tr>
+<tr><td class="k">Relief valve setting (psi)</td><td><input aria-label="Relief valve"></td></tr>
+<tr><td class="k">Constant-pressure controller</td><td><input aria-label="Controller"></td></tr>
+<tr><td class="k">Treatment equipment</td><td><input aria-label="Treatment"></td></tr>
+</table>
+</section>
+<section>
+<h2>The pump</h2>
+<table>
+<tr><td class="k">Type (submersible / jet)</td><td><input aria-label="Pump type"></td></tr>
+<tr><td class="k">Pump make, model</td><td><input aria-label="Pump model"></td></tr>
+<tr><td class="k">Motor make, hp, phase, volts</td><td><input aria-label="Motor"></td></tr>
+<tr><td class="k">Motor serial / date code</td><td><input aria-label="Motor serial"></td></tr>
+<tr><td class="k">Pump setting depth (ft)</td><td><input aria-label="Setting depth"></td></tr>
+<tr><td class="k">Drop pipe material, size</td><td><input aria-label="Drop pipe"></td></tr>
+<tr><td class="k">Wire gauge (AWG), length</td><td><input aria-label="Wire"></td></tr>
+<tr><td class="k">Control box make, model</td><td><input aria-label="Control box"></td></tr>
+<tr><td class="k">Check valves (no., depths)</td><td><input aria-label="Check valves"></td></tr>
+<tr><td class="k">Installed (date), by, licence</td><td><input aria-label="Pump installed"></td></tr>
+</table>
+<h2>Tank Pulse</h2>
+<table>
+<tr><td class="k">Installed on</td><td><input aria-label="Tank Pulse installed"></td></tr>
+<tr><td class="k">Wi-Fi name / where password is kept</td><td><input aria-label="Wi-Fi"></td></tr>
+<tr><td class="k">Transducer model, range</td><td><input aria-label="Transducer"></td></tr>
+<tr><td class="k">Zeroed / span checked (dates)</td><td><input aria-label="Calibration"></td></tr>
+<tr><td class="k">Baseline set on; cut-in/out; run s</td><td><input aria-label="Baseline"></td></tr>
+</table>
+</section>
+</div>
+
+<h2>Service log</h2>
+<table class="log">
+<tr><td class="k" style="width:16%">Date</td><td class="k" style="width:40%">What was done</td><td class="k" style="width:22%">By, licence no.</td><td class="k">Readings / notes</td></tr>
+<tr><td><input aria-label="date"></td><td><input aria-label="work"></td><td><input aria-label="by"></td><td><input aria-label="notes"></td></tr>
+<tr><td><input aria-label="date"></td><td><input aria-label="work"></td><td><input aria-label="by"></td><td><input aria-label="notes"></td></tr>
+<tr><td><input aria-label="date"></td><td><input aria-label="work"></td><td><input aria-label="by"></td><td><input aria-label="notes"></td></tr>
+<tr><td><input aria-label="date"></td><td><input aria-label="work"></td><td><input aria-label="by"></td><td><input aria-label="notes"></td></tr>
+<tr><td><input aria-label="date"></td><td><input aria-label="work"></td><td><input aria-label="by"></td><td><input aria-label="notes"></td></tr>
+</table>
+<p class="note">Tank Pulse (open source, untested design) shows "no change seen" at best, never "OK". Source: github.com/larcx-idea/tank-pulse</p>
+</main>
+</body>
+</html>
